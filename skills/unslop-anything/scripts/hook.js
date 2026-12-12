@@ -40,7 +40,7 @@ function configProblem(file, detect) {
     return null;
   } catch (err) {
     // A JSON parse error quotes the file, line breaks included.
-    return err.message.replace(/\s*\n\s*/g, " ").replace(/\.$/, "");
+    return err.message.replace(/\s+/g, " ").replace(/\.$/, "");
   }
 }
 

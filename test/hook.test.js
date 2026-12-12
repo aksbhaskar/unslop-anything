@@ -113,6 +113,11 @@ test("the hook says the config is broken instead of going quiet, and other failu
     broken('{\n  "ignoreRules": [\n    "status-dot",\n  ]\n}\n', parse);
     broken('{ "ignoreRules": ["no-such-rule"] }\n', /^unslop-anything could not check Error\.html: Config .+config\.json: Unknown rule: no-such-rule\. See --list-rules\. Fix the file to turn the check back on\.$/);
 
+    fs.writeFileSync(config, JSON.stringify({ ignoreRules: [" ".repeat(200000) + "x"] }));
+    const hostile = runHook({ tool_input: { file_path: file } }, [], { timeout: 4000 });
+    assert.ifError(hostile.error);
+    assert.match(JSON.parse(hostile.stdout).hookSpecificOutput.additionalContext, /^unslop-anything could not check Error\.html: Config .+config\.json: Unknown rule: x\. See --list-rules\. Fix the file to turn the check back on\.$/);
+
     for (const payload of ["not json", { tool_input: { file_path: path.join(root, "gone.html") } }]) {
       const out = runHook(payload);
       assert.strictEqual(out.status, 0);
